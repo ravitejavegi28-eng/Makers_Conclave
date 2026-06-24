@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Beach Safety Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <div>
+          <p class="kicker">Drowning Detection Simulator</p>
+          <h1>Smart Beach Safety Dashboard</h1>
+        </div>
+        <div class="system-pill">
+          <span class="live-dot" id="systemDot"></span>
+          <span id="systemStatus">Simulator ready</span>
+        </div>
+      </header>
+
+      <section class="dashboard" aria-label="Drowning detection dashboard">
+        <div class="video-panel">
+          <div class="video-stage" id="videoStage">
+            <video id="beachVideo" preload="metadata" playsinline muted>
+              <source src="assets/simulator-demo.mp4" type="video/mp4" />
+            </video>
+
+            <div class="scan-layer" aria-hidden="true"></div>
+            <div class="box-layer" id="boxLayer" aria-hidden="true"></div>
+
+            <div class="feed-chip">
+              <span>Demo Feed</span>
+              <strong id="feedClock">00:00</strong>
+            </div>
+
+            <div class="decision-banner" id="decisionBanner">
+              Normal monitoring
+            </div>
+          </div>
+
+          <div class="control-strip" aria-label="Video controls">
+            <button class="icon-button" id="playToggle" type="button" aria-label="Play or pause video">
+              <svg class="icon-play" id="playIcon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5v14l11-7z"></path>
+              </svg>
+              <svg class="icon-pause" id="pauseIcon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+                <path d="M7 5h4v14H7zM13 5h4v14h-4z"></path>
+              </svg>
+            </button>
+            <button class="icon-button" id="restartButton" type="button" aria-label="Restart video">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7.5 7.5A6.5 6.5 0 1 1 6 12H3l4.5-4.5L12 12H9a3.5 3.5 0 1 0 1-2.45z"></path>
+              </svg>
+            </button>
+            <button class="icon-button" id="muteButton" type="button" aria-label="Mute or unmute video">
+              <svg class="icon-volume" id="volumeIcon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9v6h4l5 4V5L8 9zM16 9.5a4 4 0 0 1 0 5"></path>
+              </svg>
+              <svg class="icon-muted" id="mutedIcon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+                <path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"></path>
+              </svg>
+            </button>
+
+            <div class="scrub-bar" aria-label="Playback progress">
+              <span id="progressFill"></span>
+            </div>
+            <strong class="time-total" id="durationLabel">00:10</strong>
+          </div>
+        </div>
+
+        <aside class="decision-panel" aria-label="Risk decision panel">
+          <div class="risk-summary">
+            <div>
+              <p class="label">Risk Level</p>
+              <strong id="riskLevel">LOW</strong>
+            </div>
+            <div class="risk-score" id="riskDial">
+              <span id="riskScore">0</span>
+              <small>/100</small>
+            </div>
+          </div>
+
+          <div class="meter">
+            <span id="riskFill"></span>
+          </div>
+
+          <div class="count-list">
+            <div>
+              <span>Total persons</span>
+              <strong id="totalCount">0</strong>
+            </div>
+            <div>
+              <span>Swimming</span>
+              <strong id="swimCount">0</strong>
+            </div>
+            <div>
+              <span>Drowning</span>
+              <strong id="drownCount">0</strong>
+            </div>
+            <div>
+              <span>Out of water</span>
+              <strong id="outCount">0</strong>
+            </div>
+          </div>
+
+          <div class="evidence-block">
+            <p class="label">Decision Evidence</p>
+            <div class="evidence-row">
+              <span>Detection confidence</span>
+              <strong id="confidenceValue">0%</strong>
+            </div>
+            <div class="mini-bar">
+              <span id="confidenceFill"></span>
+            </div>
+            <div class="evidence-row">
+              <span>Continuous drowning time</span>
+              <strong id="durationValue">0.0s</strong>
+            </div>
+            <div class="mini-bar duration">
+              <span id="durationFill"></span>
+            </div>
+          </div>
+
+          <div class="rescue-card" id="rescueCard">
+            <span id="subjectId">No tracked subject</span>
+            <strong id="alertState">Standby</strong>
+          </div>
+        </aside>
+      </section>
+
+      <section class="lower-grid" aria-label="Detection explanation">
+        <div class="method-panel">
+          <div class="panel-head">
+            <p class="label">Model Method</p>
+            <strong>Confidence plus duration</strong>
+          </div>
+          <div class="formula">
+            <div>
+              <span>40%</span>
+              <strong>YOLO confidence</strong>
+            </div>
+            <div>
+              <span>60%</span>
+              <strong>Drowning duration</strong>
+            </div>
+            <div>
+              <span>3s</span>
+              <strong>Alert threshold</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-panel">
+          <div class="panel-head">
+            <p class="label">Playback Events</p>
+            <strong id="activeEvent">Waiting for feed</strong>
+          </div>
+          <ol class="timeline" id="timeline"></ol>
+        </div>
+      </section>
+
+      <section class="project-info" aria-label="Project file information">
+        <div class="panel-head">
+          <div>
+            <p class="label">Project Files</p>
+            <h2>How the drowning detection system is organized</h2>
+          </div>
+          <a class="ppt-link" href="../presentation/smart-beach-safety-system-presentation.pptx">
+            Open PPT
+          </a>
+        </div>
+
+        <div class="info-grid">
+          <article class="file-card primary">
+            <span>Core Runtime</span>
+            <strong>run_detection.py</strong>
+            <p>Runs webcam or video inference, draws detections, tracks drowning duration, calculates the live risk score, and triggers the alert beep.</p>
+          </article>
+          <article class="file-card">
+            <span>Accuracy Report</span>
+            <strong>analyze_accuracy.py</strong>
+            <p>Processes a test video and reports detection rate, confidence, drowning episodes, alert count, and final risk verdict.</p>
+          </article>
+          <article class="file-card">
+            <span>Model Inspector</span>
+            <strong>model_info.py</strong>
+            <p>Loads each YOLO model and prints architecture, detected classes, model size, and parameter information.</p>
+          </article>
+          <article class="file-card">
+            <span>Documentation</span>
+            <strong>README.md</strong>
+            <p>Explains the project overview, setup steps, risk chart, run commands, and expected rescue benefits.</p>
+          </article>
+          <article class="file-card">
+            <span>Dependencies</span>
+            <strong>requirements.txt</strong>
+            <p>Lists the Python packages used by the system: Ultralytics, OpenCV, NumPy, and PyTorch.</p>
+          </article>
+          <article class="file-card">
+            <span>Frontend Demo</span>
+            <strong>frontend/</strong>
+            <p>Contains this browser dashboard, simulator video, file information, visual risk logic, and presentation link.</p>
+          </article>
+        </div>
+
+        <div class="tech-grid">
+          <div class="tech-panel">
+            <p class="label">YOLO Models</p>
+            <ul>
+              <li><strong>swim_drown_combined_all_v1_b12_best.pt</strong><span>Main combined detector.</span></li>
+              <li><strong>swim_drown_multi_person_clean_v1_best.pt</strong><span>Optimized for crowd scenes.</span></li>
+              <li><strong>swim_drown_prev_best.pt</strong><span>Baseline comparison model.</span></li>
+            </ul>
+          </div>
+          <div class="tech-panel">
+            <p class="label">Detection Logic</p>
+            <ul>
+              <li><strong>Classes</strong><span>Swimming, Drowning, Person out of water.</span></li>
+              <li><strong>Risk score</strong><span>40 percent confidence plus 60 percent drowning duration.</span></li>
+              <li><strong>Critical alert</strong><span>Triggered after 3 seconds of continuous drowning.</span></li>
+            </ul>
+          </div>
+          <div class="tech-panel">
+            <p class="label">Run Commands</p>
+            <code>pip install -r requirements.txt</code>
+            <code>python run_detection.py</code>
+            <code>python analyze_accuracy.py</code>
+            <code>python model_info.py</code>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
